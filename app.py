@@ -1,3 +1,4 @@
+
 import os
 from datetime import datetime, date
 from functools import wraps
@@ -107,78 +108,34 @@ FIELDS = [
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    username = db.Column(
-        db.String(80), unique=True, nullable=False
-    )
-
-    password_hash = db.Column(
-        db.String(255), nullable=False
-    )
-
-    role = db.Column(
-        db.String(20), default="user", nullable=False
-    )
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), default="user", nullable=False)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
-        return check_password_hash(
-            self.password_hash, password
-        )
+        return check_password_hash(self.password_hash, password)
 
 
 class Line(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    name = db.Column(
-        db.String(40), unique=True, nullable=False
-    )
-
-    active_card_id = db.Column(
-        db.Integer, nullable=True
-    )
+    name = db.Column(db.String(40), unique=True, nullable=False)
+    active_card_id = db.Column(db.Integer, nullable=True)
 
 
 class Card(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    card_no = db.Column(
-        db.String(40), unique=True, nullable=False
-    )
-
-    line_id = db.Column(
-        db.Integer, db.ForeignKey("line.id"), nullable=False
-    )
-
-    job_name = db.Column(
-        db.String(150), nullable=False
-    )
-
-    job_on = db.Column(
-        db.Date, nullable=False, default=date.today
-    )
-
-    job_off = db.Column(
-        db.Date, nullable=True
-    )
-
-    created_at = db.Column(
-        db.DateTime, default=datetime.utcnow, nullable=False
-    )
-
-    created_by = db.Column(
-        db.String(80), nullable=False
-    )
-
-    status = db.Column(
-        db.String(20), default="CURRENT", nullable=False
-    )
-
-    params = db.Column(
-        db.JSON, nullable=False, default=dict
-    )
+    card_no = db.Column(db.String(40), unique=True, nullable=False)
+    line_id = db.Column(db.Integer, db.ForeignKey("line.id"), nullable=False)
+    job_name = db.Column(db.String(150), nullable=False)
+    job_on = db.Column(db.Date, nullable=False, default=date.today)
+    job_off = db.Column(db.Date, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_by = db.Column(db.String(80), nullable=False)
+    status = db.Column(db.String(20), default="CURRENT", nullable=False)
+    params = db.Column(db.JSON, nullable=False, default=dict)
 
     line = db.relationship("Line")
 
@@ -191,9 +148,7 @@ def auth(function):
     def wrapped(*args, **kwargs):
         if "uid" not in session:
             return redirect(url_for("login"))
-
         return function(*args, **kwargs)
-
     return wrapped
 
 
@@ -204,30 +159,21 @@ def inject():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-
     if request.method == "POST":
-
         username = request.form["username"].strip()
         password = request.form["password"]
 
-        user = User.query.filter_by(
-            username=username
-        ).first()
+        user = User.query.filter_by(username=username).first()
 
         if user and user.check_password(password):
-
             session.update(
                 uid=user.id,
                 username=user.username,
                 role=user.role
             )
-
             return redirect("/")
 
-        flash(
-            "Incorrect username or password",
-            "danger"
-        )
+        flash("Incorrect username or password", "danger")
 
     return render_template("login.html")
 
@@ -241,7 +187,6 @@ def logout():
 @app.route("/")
 @auth
 def dashboard():
-
     lines = Line.query.order_by(Line.name).all()
 
     for line in lines:
@@ -256,24 +201,16 @@ def dashboard():
         )
     ).count()
 
-    return render_template(
-        "dashboard.html",
-        lines=lines,
-        count=count
-    )
+    return render_template("dashboard.html", lines=lines, count=count)
 
 
 @app.route("/new", methods=["GET", "POST"])
 @auth
 def new_card():
-
     lines = Line.query.order_by(Line.name).all()
 
     if request.method == "POST":
-
-        line = db.session.get(
-            Line, int(request.form["line_id"])
-        )
+        line = db.session.get(Line, int(request.form["line_id"]))
 
         if not line:
             flash("Select a valid line", "danger")
@@ -287,8 +224,7 @@ def new_card():
         job_name = params.get("job_name") or "Unnamed Job"
 
         job_on = date.fromisoformat(
-            params.get("job_on_date")
-            or date.today().isoformat()
+            params.get("job_on_date") or date.today().isoformat()
         )
 
         old_card = (
@@ -317,7 +253,6 @@ def new_card():
         db.session.flush()
 
         line.active_card_id = card.id
-
         db.session.commit()
 
         flash(
@@ -325,9 +260,7 @@ def new_card():
             "success"
         )
 
-        return redirect(
-            url_for("detail", cid=card.id)
-        )
+        return redirect(url_for("detail", cid=card.id))
 
     return render_template(
         "new.html",
@@ -339,7 +272,6 @@ def new_card():
 @app.route("/history")
 @auth
 def history():
-
     query = Card.query
 
     line_id = request.args.get("line", type=int)
@@ -349,13 +281,9 @@ def history():
         query = query.filter_by(line_id=line_id)
 
     if term:
-        query = query.filter(
-            Card.job_name.ilike(f"%{term}%")
-        )
+        query = query.filter(Card.job_name.ilike(f"%{term}%"))
 
-    cards = query.order_by(
-        Card.created_at.desc()
-    ).limit(500).all()
+    cards = query.order_by(Card.created_at.desc()).limit(500).all()
 
     return render_template(
         "history.html",
@@ -369,61 +297,44 @@ def history():
 @app.route("/card/<int:cid>")
 @auth
 def detail(cid):
-
     card = db.session.get(Card, cid)
 
     if not card:
         return "Card not found", 404
 
-    return render_template(
-        "detail.html",
-        c=card
-    )
+    return render_template("detail.html", c=card)
 
 
+# FIRST ADMIN SETUP
 @app.route("/admin/setup", methods=["GET", "POST"])
 @app.route("/setup", methods=["GET", "POST"])
 def setup():
-
     if User.query.count() > 0:
-        return (
-            "Setup already completed. Ask the administrator.",
-            403
-        )
+        return "Setup already completed. Ask the administrator.", 403
 
     if request.method == "POST":
-
         username = request.form["username"].strip()
         password = request.form["password"]
 
-        if len(password) < 10:
-            flash(
-                "Password must be at least 10 characters",
-                "danger"
-            )
+        if not username:
+            flash("Username is required", "danger")
             return render_template("setup.html")
 
-        user = User(
-            username=username,
-            role="admin"
-        )
+        if len(password) < 10:
+            flash("Password must be at least 10 characters", "danger")
+            return render_template("setup.html")
 
+        user = User(username=username, role="admin")
         user.set_password(password)
 
         db.session.add(user)
 
         for number in range(1, 16):
-            db.session.add(
-                Line(name=f"Line {number}")
-            )
+            db.session.add(Line(name=f"Line {number}"))
 
         db.session.commit()
 
-        flash(
-            "Admin created. Please login.",
-            "success"
-        )
-
+        flash("Admin created. Please login.", "success")
         return redirect("/login")
 
     return render_template("setup.html")
@@ -432,49 +343,34 @@ def setup():
 @app.route("/admin/add-user", methods=["GET", "POST"])
 @auth
 def add_user():
-
     if session.get("role") != "admin":
         return "Admin only", 403
 
     if request.method == "POST":
-
         username = request.form["username"].strip()
         password = request.form["password"]
         role = request.form.get("role", "user")
 
-        if User.query.filter_by(
-            username=username
-        ).first():
-
+        if User.query.filter_by(username=username).first():
             flash("Username already exists", "danger")
 
         elif len(password) < 10:
-
-            flash(
-                "Password must be at least 10 characters",
-                "danger"
-            )
+            flash("Password must be at least 10 characters", "danger")
 
         else:
-
-            user = User(
-                username=username,
-                role=role
-            )
-
+            user = User(username=username, role=role)
             user.set_password(password)
 
             db.session.add(user)
             db.session.commit()
 
             flash("User added", "success")
-
             return redirect("/")
 
     return render_template("add_user.html")
 
 
-# AUTOMATIC DATABASE TABLE CREATION ON RENDER
+# CREATE DATABASE TABLES WHEN RENDER/GUNICORN STARTS
 with app.app_context():
     db.create_all()
 

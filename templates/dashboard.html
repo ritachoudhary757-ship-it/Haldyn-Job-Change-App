@@ -1,1 +1,51 @@
-{% extends "base.html" %}{% block content %}<div class="d-flex justify-content-between mb-3"><div><h1>Production Job Dashboard</h1><p class="text-muted">Current job for each line</p></div><a class="btn btn-primary h-25" href="/new">+ New Job Change</a></div><div class="stat mb-3"><small>Job changes today</small><h2>{{count}}</h2></div><div class="row g-3">{% for l in lines %}<div class="col-sm-6 col-lg-4"><div class="card p-3 h-100"><div class="d-flex justify-content-between"><h5>{{l.name}}</h5>{% if l.current %}<span class="badge bg-success">Running</span>{% else %}<span class="badge bg-secondary">No job entered</span>{% endif %}</div>{% if l.current %}<h6>{{l.current.job_name}}</h6><small>Start: {{l.current.job_on}}<br>Card: {{l.current.card_no}}</small><a class="btn btn-outline-primary btn-sm mt-2" href="/card/{{l.current.id}}">View card</a>{% else %}<p class="text-muted">No current job record</p>{% endif %}</div></div>{% endfor %}</div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Production Job Dashboard</h2>
+
+<p>Current job for each line</p>
+<p>Job changes today: {{ count }}</p>
+
+<div class="dashboard-grid">
+
+{% for line in lines %}
+
+<div class="card">
+
+    <h3>Line {{ line.name }}</h3>
+
+    {% if line.current %}
+
+        <p><strong>Running</strong></p>
+
+        <h4>{{ line.current.job_name }}</h4>
+
+        <p>
+            Start: {{ line.current.job_on }}
+        </p>
+
+        <p>
+            Card: {{ line.current.card_no }}
+        </p>
+
+        <a href="{{ url_for('detail', cid=line.current.id) }}">
+            View Job Card
+        </a>
+
+    {% else %}
+
+        <p><strong>No job entered</strong></p>
+
+        <p>No current job record</p>
+
+    {% endif %}
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

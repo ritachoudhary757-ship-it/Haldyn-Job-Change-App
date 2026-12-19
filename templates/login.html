@@ -1,1 +1,201 @@
-{% extends "base.html" %}{% block content %}<div class="col-md-5 mx-auto card p-4"><h2>Login</h2><form method="post"><label>Username</label><input class="form-control mb-3" name="username" required><label>Password</label><input class="form-control mb-3" type="password" name="password" required><button class="btn btn-primary w-100">Login</button></form></div>{% endblock %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haldyn Glass | Job Change System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #071b36, #124b83, #1685b5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            border-radius: 20px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo img {
+            max-width: 210px;
+            max-height: 100px;
+            object-fit: contain;
+        }
+
+        .logo-placeholder {
+            font-size: 28px;
+            font-weight: bold;
+            color: #123e69;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            color: #123e69;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #d5dce5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1675b9;
+            box-shadow: 0 0 0 3px rgba(22,117,185,0.12);
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            background: linear-gradient(90deg, #123e69, #1685b5);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(18,62,105,0.25);
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .alert-danger {
+            background: #ffe5e5;
+            color: #a40000;
+        }
+
+        .alert-success {
+            background: #e0f8e9;
+            color: #176b35;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">
+        <img src="{{ url_for('static', filename='haldyn-logo.png') }}"
+             alt="Haldyn Glass Logo"
+             onerror="this.style.display='none'; document.getElementById('logo-text').style.display='block';">
+
+        <div class="logo-placeholder" id="logo-text" style="display:none;">
+            HALDYN GLASS
+        </div>
+    </div>
+
+    <h1>Job Change System</h1>
+
+    <p class="subtitle">
+        Production Job Management Portal
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+
+        <label for="username">Employee ID</label>
+
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter Employee ID"
+            required
+            autocomplete="username"
+        >
+
+        <label for="password">Password</label>
+
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter Password"
+            required
+            autocomplete="current-password"
+        >
+
+        <button type="submit">
+            LOGIN TO DASHBOARD
+        </button>
+
+    </form>
+
+    <div class="footer">
+        Haldyn Glass Limited | Internal Job Change Management
+    </div>
+
+</div>
+
+</body>
+</html>

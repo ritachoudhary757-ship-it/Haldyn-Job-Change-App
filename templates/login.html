@@ -4,32 +4,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Haldyn Glass | Job Change System</title>
+    <title>Login | Haldyn Glass Job Change System</title>
 
     <style>
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         body {
+            margin: 0;
             font-family: Arial, Helvetica, sans-serif;
             min-height: 100vh;
-            background: linear-gradient(135deg, #071b36, #124b83, #1685b5);
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             padding: 20px;
+            background: linear-gradient(135deg, #102a56, #2563eb, #0f172a);
         }
 
-        .login-container {
-            width: 100%;
-            max-width: 430px;
+        .login-card {
             background: white;
-            border-radius: 20px;
-            padding: 40px 35px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 420px;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
         }
 
         .logo {
@@ -38,162 +37,136 @@
         }
 
         .logo img {
-            max-width: 210px;
-            max-height: 100px;
+            max-width: 180px;
+            max-height: 75px;
             object-fit: contain;
-        }
-
-        .logo-placeholder {
-            font-size: 28px;
-            font-weight: bold;
-            color: #123e69;
-            letter-spacing: 1px;
         }
 
         h1 {
             text-align: center;
-            font-size: 24px;
-            color: #123e69;
+            color: #123765;
+            font-size: 25px;
             margin-bottom: 8px;
         }
 
         .subtitle {
             text-align: center;
-            color: #777;
-            font-size: 14px;
+            color: #64748b;
+            font-size: 13px;
             margin-bottom: 30px;
         }
 
         label {
             display: block;
             margin-bottom: 8px;
-            color: #333;
+            font-size: 13px;
             font-weight: bold;
-            font-size: 14px;
+            color: #334155;
         }
 
         input {
             width: 100%;
-            padding: 14px;
-            border: 1px solid #d5dce5;
-            border-radius: 10px;
-            margin-bottom: 20px;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
             font-size: 15px;
-            outline: none;
+            margin-bottom: 20px;
         }
 
         input:focus {
-            border-color: #1675b9;
-            box-shadow: 0 0 0 3px rgba(22,117,185,0.12);
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #dbeafe;
         }
 
         button {
             width: 100%;
-            border: none;
-            border-radius: 10px;
-            padding: 15px;
-            background: linear-gradient(90deg, #123e69, #1685b5);
+            padding: 14px;
+            background: #174b83;
             color: white;
-            font-size: 16px;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
         }
 
         button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(18,62,105,0.25);
+            background: #123765;
         }
 
-        .alert {
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
             padding: 12px;
-            border-radius: 8px;
+            border-radius: 7px;
             margin-bottom: 18px;
             font-size: 14px;
         }
 
-        .alert-danger {
-            background: #ffe5e5;
-            color: #a40000;
-        }
-
-        .alert-success {
-            background: #e0f8e9;
-            color: #176b35;
-        }
-
-        .footer {
+        footer {
             text-align: center;
-            margin-top: 25px;
-            color: #999;
+            color: #94a3b8;
             font-size: 12px;
+            margin-top: 25px;
         }
     </style>
 </head>
 
 <body>
 
-<div class="login-container">
+<div class="login-card">
 
     <div class="logo">
         <img src="{{ url_for('static', filename='haldyn-logo.png') }}"
              alt="Haldyn Glass Logo"
-             onerror="this.style.display='none'; document.getElementById('logo-text').style.display='block';">
-
-        <div class="logo-placeholder" id="logo-text" style="display:none;">
-            HALDYN GLASS
-        </div>
+             onerror="this.style.display='none'">
     </div>
 
     <h1>Job Change System</h1>
 
-    <p class="subtitle">
-        Production Job Management Portal
-    </p>
+    <div class="subtitle">
+        Haldyn Glass Limited<br>
+        Instrumentation Department
+    </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% with messages = get_flashed_messages() %}
         {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }}">
-                    {{ message }}
-                </div>
+            {% for message in messages %}
+                <div class="error">{{ message }}</div>
             {% endfor %}
         {% endif %}
     {% endwith %}
 
     <form method="POST" action="{{ url_for('login') }}">
 
-        <label for="username">Employee ID</label>
+        <label for="username">Username</label>
 
-        <input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Enter Employee ID"
-            required
-            autocomplete="username"
-        >
+        <input type="text"
+               id="username"
+               name="username"
+               placeholder="Enter username"
+               required
+               autofocus>
 
         <label for="password">Password</label>
 
-        <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Enter Password"
-            required
-            autocomplete="current-password"
-        >
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Enter password"
+               required>
 
         <button type="submit">
-            LOGIN TO DASHBOARD
+            Login Securely
         </button>
 
     </form>
 
-    <div class="footer">
-        Haldyn Glass Limited | Internal Job Change Management
-    </div>
+    <footer>
+        Haldyn Glass Limited<br>
+        Internal Production System
+    </footer>
 
 </div>
 

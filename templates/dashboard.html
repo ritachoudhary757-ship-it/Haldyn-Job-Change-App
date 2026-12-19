@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Production Dashboard | Haldyn Glass</title>
+    <title>Haldyn Glass | Production Dashboard</title>
 
     <style>
         * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: Arial, sans-serif;
             background: #f1f5f9;
             color: #1e293b;
         }
@@ -24,18 +24,18 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 18px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 18px;
         }
 
         .brand img {
-            height: 55px;
-            max-width: 150px;
+            max-width: 180px;
+            max-height: 65px;
             object-fit: contain;
             background: white;
             padding: 5px;
@@ -49,8 +49,19 @@
 
         .brand p {
             margin: 5px 0 0;
-            font-size: 13px;
             color: #dbeafe;
+            font-size: 13px;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .datetime {
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1.7;
+            margin-bottom: 10px;
         }
 
         .header-actions {
@@ -62,14 +73,14 @@
         .header-btn {
             background: #2563eb;
             color: white;
-            padding: 10px 16px;
+            padding: 10px 15px;
             border-radius: 7px;
             text-decoration: none;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
         }
 
-        .header-btn.logout {
+        .logout {
             background: #dc2626;
         }
 
@@ -77,10 +88,6 @@
             max-width: 1250px;
             margin: 30px auto;
             padding: 0 18px;
-        }
-
-        .welcome {
-            margin-bottom: 25px;
         }
 
         .welcome h1 {
@@ -96,7 +103,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 18px;
-            margin-bottom: 30px;
+            margin: 25px 0 30px;
         }
 
         .stat-card {
@@ -107,14 +114,13 @@
             border-left: 5px solid #2563eb;
         }
 
-        .stat-card.green { border-left-color: #16a34a; }
-        .stat-card.orange { border-left-color: #f59e0b; }
+        .green { border-left-color: #16a34a; }
+        .orange { border-left-color: #f59e0b; }
 
         .stat-label {
             color: #64748b;
             font-size: 13px;
             font-weight: bold;
-            text-transform: uppercase;
         }
 
         .stat-number {
@@ -176,21 +182,13 @@
             margin-top: 20px;
             font-size: 18px;
             font-weight: bold;
-            color: #1e293b;
             overflow-wrap: anywhere;
         }
 
-        .job-date {
+        .job-date, .card-number {
             color: #64748b;
             font-size: 13px;
             margin-top: 8px;
-        }
-
-        .card-number {
-            font-size: 12px;
-            color: #64748b;
-            margin-top: 8px;
-            overflow-wrap: anywhere;
         }
 
         .line-actions {
@@ -206,7 +204,6 @@
             text-decoration: none;
             font-size: 13px;
             font-weight: bold;
-            text-align: center;
         }
 
         .btn-blue {
@@ -226,9 +223,18 @@
             font-size: 13px;
         }
 
-        @media(max-width: 600px) {
-            header { padding: 15px; }
-            .container { margin: 20px auto; }
+        @media(max-width: 700px) {
+            header {
+                padding: 15px;
+            }
+
+            .header-right {
+                text-align: left;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
         }
     </style>
 </head>
@@ -236,10 +242,10 @@
 <body>
 
 <header>
+
     <div class="brand">
         <img src="{{ url_for('static', filename='haldyn-logo.png') }}"
-             alt="Haldyn Glass Logo"
-             onerror="this.style.display='none'">
+             alt="Haldyn Glass Logo">
 
         <div>
             <h2>HALDYN GLASS LIMITED</h2>
@@ -247,26 +253,37 @@
         </div>
     </div>
 
-    <div class="header-actions">
-        <a href="{{ url_for('new_card') }}" class="header-btn">
-            + New Job Change
-        </a>
+    <div class="header-right">
 
-        <a href="{{ url_for('history') }}" class="header-btn">
-            Job History
-        </a>
+        <div class="datetime">
+            <div id="live-date">Loading date...</div>
+            <div id="live-time">Loading time...</div>
+        </div>
 
-        <a href="{{ url_for('logout') }}" class="header-btn logout">
-            Logout
-        </a>
+        <div class="header-actions">
+
+            <a href="{{ url_for('new_card') }}" class="header-btn">
+                + New Job Change
+            </a>
+
+            <a href="{{ url_for('history') }}" class="header-btn">
+                Job History
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="header-btn logout">
+                Logout
+            </a>
+
+        </div>
     </div>
+
 </header>
 
 <div class="container">
 
     <div class="welcome">
         <h1>Production Dashboard</h1>
-        <p>Welcome, {{ session.get('username', 'Instrumentation') }} | Current production job overview</p>
+        <p>Current production job overview</p>
     </div>
 
     <div class="stats">
@@ -366,6 +383,31 @@
 <footer>
     Haldyn Glass Limited | Production Job Change Management System
 </footer>
+
+<script>
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("live-date").textContent =
+        now.toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+        });
+
+    document.getElementById("live-time").textContent =
+        now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
 
 </body>
 </html>

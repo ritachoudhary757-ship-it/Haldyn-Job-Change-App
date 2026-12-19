@@ -9,20 +9,19 @@
     <style>
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
             background: #f1f5f9;
             color: #1e293b;
         }
 
         header {
-            background: linear-gradient(120deg, #102b55, #075985);
+            background: linear-gradient(135deg, #102a56, #174b83);
             color: white;
-            padding: 20px 30px;
+            padding: 18px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -37,38 +36,80 @@
         }
 
         .brand img {
-            width: 60px;
-            height: 60px;
+            height: 55px;
+            max-width: 150px;
             object-fit: contain;
             background: white;
             padding: 5px;
-            border-radius: 10px;
+            border-radius: 6px;
         }
 
-        .brand h1 {
+        .brand h2 {
+            margin: 0;
             font-size: 22px;
         }
 
         .brand p {
+            margin: 5px 0 0;
             font-size: 13px;
-            color: #cbd5e1;
-            margin-top: 5px;
+            color: #dbeafe;
+        }
+
+        .header-btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: #123765;
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        select, input {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
         }
 
         .btn {
-            display: inline-block;
-            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 7px;
             border: none;
-            border-radius: 8px;
-            padding: 11px 17px;
-            font-weight: 600;
             cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
             font-size: 14px;
-        }
-
-        .btn-back {
-            background: white;
-            color: #12345a;
         }
 
         .btn-blue {
@@ -76,51 +117,9 @@
             color: white;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 30px auto;
-            padding: 0 25px;
-        }
-
-        .page-title {
-            margin-bottom: 25px;
-        }
-
-        .page-title h2 {
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
-
-        .page-title p {
-            color: #64748b;
-        }
-
-        .table-card {
-            background: white;
-            padding: 25px;
-            border-radius: 14px;
-            box-shadow: 0 5px 18px rgba(0,0,0,0.06);
-        }
-
-        .table-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .table-header h3 {
-            font-size: 20px;
-        }
-
-        .search {
-            padding: 11px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            width: 260px;
-            max-width: 100%;
+        .btn-dark {
+            background: #334155;
+            color: white;
         }
 
         .table-wrap {
@@ -134,39 +133,48 @@
         }
 
         th {
-            background: #eaf2fb;
-            color: #12345a;
+            background: #123765;
+            color: white;
             text-align: left;
-            padding: 15px;
+            padding: 14px;
             font-size: 13px;
         }
 
         td {
-            padding: 15px;
+            padding: 14px;
             border-bottom: 1px solid #e2e8f0;
             font-size: 14px;
         }
 
-        tr:hover td {
+        tr:hover {
             background: #f8fafc;
         }
 
-        .status {
-            display: inline-block;
-            padding: 6px 12px;
+        .badge {
+            padding: 7px 12px;
             border-radius: 20px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: bold;
         }
 
-        .status-open {
+        .current {
             background: #dcfce7;
             color: #166534;
         }
 
-        .status-closed {
+        .completed {
             background: #e2e8f0;
             color: #475569;
+        }
+
+        .view-btn {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
         }
 
         .empty {
@@ -175,28 +183,20 @@
             color: #64748b;
         }
 
-        .footer {
+        footer {
             text-align: center;
-            padding: 30px;
-            color: #94a3b8;
-            font-size: 12px;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
         }
 
         @media(max-width: 600px) {
             header {
-                padding: 20px;
-            }
-
-            .container {
-                padding: 0 15px;
-            }
-
-            .table-card {
                 padding: 15px;
             }
 
-            .brand h1 {
-                font-size: 19px;
+            .card {
+                padding: 18px;
             }
         }
     </style>
@@ -205,88 +205,110 @@
 <body>
 
 <header>
-
     <div class="brand">
         <img src="{{ url_for('static', filename='haldyn-logo.png') }}"
              alt="Haldyn Glass Logo"
              onerror="this.style.display='none'">
 
         <div>
-            <h1>HALDYN GLASS</h1>
-            <p>Job Change Management System</p>
+            <h2>HALDYN GLASS LIMITED</h2>
+            <p>Production Job Change Management System</p>
         </div>
     </div>
 
-    <a href="{{ url_for('dashboard') }}" class="btn btn-back">
-        ← Back to Dashboard
+    <a href="{{ url_for('dashboard') }}" class="header-btn">
+        ← Dashboard
     </a>
-
 </header>
 
 <div class="container">
 
-    <div class="page-title">
-        <h2>Job Change History</h2>
-        <p>View previously created production job change cards.</p>
-    </div>
+    <div class="card">
 
-    <div class="table-card">
+        <h1>Job Change History</h1>
 
-        <div class="table-header">
-            <h3>All Job Change Records</h3>
+        <p class="subtitle">
+            Search and view previous production job change cards.
+        </p>
+
+        <form method="GET" action="{{ url_for('history') }}" class="filters">
+
+            <select name="line_id">
+                <option value="">All Production Lines</option>
+
+                {% for line in lines %}
+                <option value="{{ line.id }}"
+                    {% if line_id|string == line.id|string %}selected{% endif %}>
+                    Line {{ line.name }}
+                </option>
+                {% endfor %}
+            </select>
 
             <input type="text"
-                   id="searchInput"
-                   class="search"
-                   placeholder="Search records..."
-                   onkeyup="searchTable()">
-        </div>
+                   name="term"
+                   value="{{ term }}"
+                   placeholder="Search card number or job name">
+
+            <button type="submit" class="btn btn-blue">
+                Search
+            </button>
+
+            <a href="{{ url_for('history') }}" class="btn btn-dark">
+                Reset
+            </a>
+
+        </form>
 
         <div class="table-wrap">
 
-            <table id="historyTable">
+            <table>
 
                 <thead>
                     <tr>
                         <th>Card Number</th>
-                        <th>Production Line</th>
+                        <th>Line</th>
                         <th>Job Name</th>
-                        <th>Job ON</th>
-                        <th>Job OFF</th>
+                        <th>Job On</th>
+                        <th>Job Off</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <th>Created By</th>
+                        <th>Details</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    {% for card in cards %}
+                    {% for c in cards %}
 
                     <tr>
-                        <td>{{ card.card_no }}</td>
+                        <td>{{ c.card_no }}</td>
 
-                        <td>Line {{ card.line.name }}</td>
+                        <td>{{ c.line.name }}</td>
 
-                        <td>{{ card.job_name }}</td>
-
-                        <td>{{ card.job_on }}</td>
+                        <td>{{ c.job_name or 'Unnamed Job' }}</td>
 
                         <td>
-                            {{ card.job_off if card.job_off else "-" }}
+                            {{ c.job_on.strftime('%d-%m-%Y') if c.job_on else '-' }}
                         </td>
 
                         <td>
-                            {% if card.status == "OPEN" %}
-                                <span class="status status-open">OPEN</span>
+                            {{ c.job_off.strftime('%d-%m-%Y') if c.job_off else 'Running' }}
+                        </td>
+
+                        <td>
+                            {% if c.status == 'CURRENT' %}
+                                <span class="badge current">CURRENT</span>
                             {% else %}
-                                <span class="status status-closed">CLOSED</span>
+                                <span class="badge completed">COMPLETED</span>
                             {% endif %}
                         </td>
 
+                        <td>{{ c.created_by }}</td>
+
                         <td>
-                            <a href="{{ url_for('detail', cid=card.id) }}"
-                               class="btn btn-blue">
-                                View Card
+                            <a href="{{ url_for('detail', cid=c.id) }}"
+                               class="view-btn">
+                                View
                             </a>
                         </td>
                     </tr>
@@ -294,8 +316,8 @@
                     {% else %}
 
                     <tr>
-                        <td colspan="7" class="empty">
-                            No job change records found.
+                        <td colspan="8" class="empty">
+                            No job change cards found.
                         </td>
                     </tr>
 
@@ -307,32 +329,17 @@
 
         </div>
 
+        <p style="margin-top:20px;color:#64748b;font-size:13px;">
+            Showing up to 500 job change records.
+        </p>
+
     </div>
 
 </div>
 
-<footer class="footer">
-    Haldyn Glass Limited | Production Job Change Management
+<footer>
+    Haldyn Glass Limited | Internal Production Job Change System
 </footer>
-
-<script>
-function searchTable() {
-    let input = document.getElementById("searchInput");
-    let filter = input.value.toLowerCase();
-    let table = document.getElementById("historyTable");
-    let rows = table.getElementsByTagName("tr");
-
-    for (let i = 1; i < rows.length; i++) {
-        let text = rows[i].innerText.toLowerCase();
-
-        if (text.includes(filter)) {
-            rows[i].style.display = "";
-        } else {
-            rows[i].style.display = "none";
-        }
-    }
-}
-</script>
 
 </body>
 </html>

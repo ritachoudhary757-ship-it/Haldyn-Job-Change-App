@@ -9,23 +9,22 @@
     <style>
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
             background: #f1f5f9;
             color: #1e293b;
         }
 
-        .header {
-            background: linear-gradient(120deg, #102b55, #075985);
+        header {
+            background: linear-gradient(135deg, #102a56, #174b83);
             color: white;
-            padding: 20px 30px;
+            padding: 18px 30px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             flex-wrap: wrap;
             gap: 15px;
         }
@@ -37,98 +36,79 @@
         }
 
         .brand img {
-            width: 60px;
-            height: 60px;
+            height: 55px;
+            max-width: 150px;
             object-fit: contain;
             background: white;
             padding: 5px;
-            border-radius: 10px;
+            border-radius: 6px;
         }
 
-        .brand h1 {
+        .brand h2 {
+            margin: 0;
             font-size: 22px;
         }
 
         .brand p {
+            margin: 5px 0 0;
             font-size: 13px;
-            color: #cbd5e1;
-            margin-top: 5px;
+            color: #dbeafe;
         }
 
-        .btn {
-            display: inline-block;
-            text-decoration: none;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 18px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .btn-back {
-            background: white;
-            color: #12345a;
-        }
-
-        .btn-submit {
-            background: #16a34a;
+        .header-btn {
+            background: #2563eb;
             color: white;
+            padding: 10px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
         }
 
         .container {
             max-width: 1100px;
             margin: 30px auto;
-            padding: 0 20px;
+            padding: 0 18px;
         }
 
-        .page-title {
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            color: #123765;
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #64748b;
             margin-bottom: 25px;
         }
 
-        .page-title h2 {
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
-
-        .page-title p {
-            color: #64748b;
-        }
-
-        .form-card {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
-        }
-
         .section-title {
-            color: #075985;
-            font-size: 18px;
-            font-weight: 700;
+            color: #174b83;
             border-bottom: 2px solid #e2e8f0;
             padding-bottom: 12px;
-            margin: 25px 0 20px;
-        }
-
-        .section-title:first-child {
-            margin-top: 0;
+            margin-top: 30px;
         }
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 20px;
         }
 
-        .form-group {
+        .field {
             display: flex;
             flex-direction: column;
         }
 
         label {
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
             margin-bottom: 8px;
         }
 
@@ -136,20 +116,19 @@
             width: 100%;
             padding: 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 7px;
             font-size: 14px;
             background: #fff;
-            color: #1e293b;
         }
 
         input:focus, select:focus, textarea:focus {
             outline: none;
-            border-color: #0284c7;
-            box-shadow: 0 0 0 3px rgba(2,132,199,0.12);
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #dbeafe;
         }
 
         textarea {
-            min-height: 90px;
+            min-height: 100px;
             resize: vertical;
         }
 
@@ -157,40 +136,51 @@
             grid-column: 1 / -1;
         }
 
-        .form-actions {
+        .buttons {
             display: flex;
-            justify-content: flex-end;
-            gap: 15px;
-            flex-wrap: wrap;
+            gap: 12px;
             margin-top: 30px;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 25px;
+            flex-wrap: wrap;
         }
 
-        .btn-cancel {
-            background: #e2e8f0;
-            color: #334155;
+        .btn {
+            padding: 13px 24px;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
         }
 
-        .flash {
-            padding: 13px 16px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            background: #fee2e2;
-            color: #991b1b;
+        .btn-primary {
+            background: #2563eb;
+            color: white;
         }
 
-        @media(max-width: 650px) {
-            .form-grid {
-                grid-template-columns: 1fr;
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 15px;
             }
 
-            .form-card {
-                padding: 20px;
-            }
-
-            .full-width {
-                grid-column: auto;
+            .card {
+                padding: 18px;
             }
         }
     </style>
@@ -198,180 +188,131 @@
 
 <body>
 
-<header class="header">
-
+<header>
     <div class="brand">
         <img src="{{ url_for('static', filename='haldyn-logo.png') }}"
              alt="Haldyn Glass Logo"
              onerror="this.style.display='none'">
 
         <div>
-            <h1>HALDYN GLASS</h1>
-            <p>Job Change Management System</p>
+            <h2>HALDYN GLASS LIMITED</h2>
+            <p>Production Job Change Management System</p>
         </div>
     </div>
 
-    <a href="{{ url_for('dashboard') }}" class="btn btn-back">
-        ← Back to Dashboard
+    <a href="{{ url_for('dashboard') }}" class="header-btn">
+        ← Dashboard
     </a>
-
 </header>
 
 <div class="container">
+    <div class="card">
 
-    <div class="page-title">
-        <h2>New Job Change Card</h2>
-        <p>Create a production job change record.</p>
-    </div>
-
-    {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            {% for message in messages %}
-                <div class="flash">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
-
-    <div class="form-card">
+        <h1>Create New Job Change Card</h1>
+        <p class="subtitle">
+            Enter the production line and all applicable job parameters.
+        </p>
 
         <form method="POST">
 
-            <div class="section-title">Basic Job Information</div>
+            <h3 class="section-title">Job Information</h3>
 
             <div class="form-grid">
 
-                <div class="form-group">
-                    <label>Production Line *</label>
-
-                    <select name="line_id" required>
+                <div class="field">
+                    <label for="line_id">Production Line *</label>
+                    <select name="line_id" id="line_id" required>
                         <option value="">Select Production Line</option>
-
                         {% for line in lines %}
-                            <option value="{{ line.id }}">
-                                Line {{ line.name }}
-                            </option>
+                        <option value="{{ line.id }}">
+                            {{ line.name }}
+                        </option>
                         {% endfor %}
-
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label>Job Name / Bottle Name *</label>
-
+                <div class="field">
+                    <label for="job_name">Job Name *</label>
                     <input type="text"
                            name="job_name"
+                           id="job_name"
                            placeholder="Enter job or bottle name"
                            required>
                 </div>
 
-                <div class="form-group">
-                    <label>Job ON Date & Time *</label>
-
-                    <input type="datetime-local"
-                           name="job_on"
+                <div class="field">
+                    <label for="job_on_date">Job On Date *</label>
+                    <input type="date"
+                           name="job_on_date"
+                           id="job_on_date"
+                           value="{{ today }}"
                            required>
                 </div>
 
-                <div class="form-group">
-                    <label>Job OFF Date & Time</label>
-
-                    <input type="datetime-local"
-                           name="job_off">
+                <div class="field">
+                    <label for="job_off_date">Job Off Date</label>
+                    <input type="date"
+                           name="job_off_date"
+                           id="job_off_date">
                 </div>
 
             </div>
 
-            <div class="section-title">Machine / Process Parameters</div>
+            <h3 class="section-title">Technical Parameters</h3>
 
             <div class="form-grid">
 
-                <div class="form-group">
-                    <label>Bottle Weight</label>
-                    <input type="text" name="bottle_weight">
-                </div>
+                {% for key, label in FIELDS %}
+                    {% if key not in ['job_name', 'job_on_date', 'job_off_date'] %}
 
-                <div class="form-group">
-                    <label>Gob Weight</label>
-                    <input type="text" name="gob_weight">
-                </div>
+                    <div class="field {% if key in ['remarks', 'defects_actions'] %}full-width{% endif %}">
 
-                <div class="form-group">
-                    <label>Blank Mould</label>
-                    <input type="text" name="blank_mould">
-                </div>
+                        <label for="{{ key }}">{{ label }}</label>
 
-                <div class="form-group">
-                    <label>Blow Mould</label>
-                    <input type="text" name="blow_mould">
-                </div>
+                        {% if key in ['remarks', 'defects_actions'] %}
 
-                <div class="form-group">
-                    <label>Plunger</label>
-                    <input type="text" name="plunger">
-                </div>
+                            <textarea
+                                name="{{ key }}"
+                                id="{{ key }}"
+                                placeholder="Enter {{ label }}"></textarea>
 
-                <div class="form-group">
-                    <label>Neck Ring</label>
-                    <input type="text" name="neck_ring">
-                </div>
+                        {% else %}
 
-                <div class="form-group">
-                    <label>Machine Speed</label>
-                    <input type="text" name="machine_speed">
-                </div>
+                            <input
+                                type="text"
+                                name="{{ key }}"
+                                id="{{ key }}"
+                                placeholder="Enter {{ label }}">
 
-                <div class="form-group">
-                    <label>Section Timing</label>
-                    <input type="text" name="section_timing">
-                </div>
+                        {% endif %}
 
-                <div class="form-group">
-                    <label>Feeder Setting</label>
-                    <input type="text" name="feeder_setting">
-                </div>
+                    </div>
 
-                <div class="form-group">
-                    <label>Gob Temperature</label>
-                    <input type="text" name="gob_temperature">
-                </div>
-
-                <div class="form-group">
-                    <label>Cooling Setting</label>
-                    <input type="text" name="cooling_setting">
-                </div>
-
-                <div class="form-group">
-                    <label>Other Machine Setting</label>
-                    <input type="text" name="other_setting">
-                </div>
-
-                <div class="form-group full-width">
-                    <label>Remarks / Additional Information</label>
-
-                    <textarea name="remarks"
-                              placeholder="Enter additional job change details"></textarea>
-                </div>
+                    {% endif %}
+                {% endfor %}
 
             </div>
 
-            <div class="form-actions">
+            <div class="buttons">
+
+                <button type="submit" class="btn btn-primary">
+                    Create Job Change Card
+                </button>
 
                 <a href="{{ url_for('dashboard') }}"
-                   class="btn btn-cancel">
-                    Cancel
+                   class="btn btn-secondary">
+                    Cancel / Back
                 </a>
-
-                <button type="submit" class="btn btn-submit">
-                    Save Job Change Card
-                </button>
 
             </div>
 
         </form>
-
     </div>
-
 </div>
+
+<footer>
+    Haldyn Glass Limited | Internal Production Job Change System
+</footer>
 
 </body>
 </html>

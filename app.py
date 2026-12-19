@@ -1,5 +1,7 @@
 
 import os
+import smtplib
+from email.message import EmailMessage
 from datetime import datetime, date
 from functools import wraps
 
@@ -191,12 +193,102 @@ class Card(db.Model):
 
 
 # =====================================================
+# EMAIL NOTIFICATION
+# =====================================================
+
+def send_job_change_email(card, line):
+
+    mail_username = os.environ.get(
+        "MAIL_USERNAME", ""
+    ).strip()
+
+    mail_password = os.environ.get(
+        "MAIL_PASSWORD", ""
+    ).strip()
+
+    recipients_setting = os.environ.get(
+        "MAIL_RECIPIENTS", ""
+    ).strip()
+
+    mail_server = os.environ.get(
+        "MAIL_SERVER", "smtp.gmail.com"
+    ).strip()
+
+    mail_port = int(
+        os.environ.get("MAIL_PORT", "587")
+    )
+
+    recipients = [
+        email.strip()
+        for email in recipients_setting.split(",")
+        if email.strip()
+    ]
+
+    if not mail_username or not mail_password or not recipients:
+        raise RuntimeError(
+            "Email settings missing. Check Render Environment."
+        )
+
+    message = EmailMessage()
+
+    message["Subject"] = (
+        f"Haldyn Glass | New Job Change Card | "
+        f"{card.card_no} | Line {line.name}"
+    )
+
+    message["From"] = mail_username
+    message["To"] = ", ".join(recipients)
+
+    details = [
+        "HALDYN GLASS",
+        "JOB CHANGE CARD NOTIFICATION",
+        "",
+        "A new Job Change Card has been created.",
+        "",
+        f"Card Number: {card.card_no}",
+        f"Production Line: {line.name}",
+        f"Job / Bottle Name: {card.job_name}",
+        f"Job ON Date: {card.job_on}",
+        f"Created By: {card.created_by}",
+        f"Created At: {card.created_at}",
+        f"Status: {card.status}",
+        "",
+        "JOB CHANGE PARAMETERS",
+        "======================"
+    ]
+
+    for key, label in FIELDS:
+        value = (card.params or {}).get(key, "")
+        details.append(
+            f"{label}: {value if value else '-'}"
+        )
+
+    message.set_content("\n".join(details))
+
+    with smtplib.SMTP(
+        mail_server, mail_port, timeout=25
+    ) as smtp:
+
+        smtp.ehlo()
+        smtp.starttls()
+        smtp.ehlo()
+
+        smtp.login(
+            mail_username,
+            mail_password
+        )
+
+        smtp.send_message(message)
+
+
+# =====================================================
 # LOGIN REQUIRED
 # =====================================================
 
 def auth(function):
     @wraps(function)
     def wrapped(*args, **kwargs):
+
         if "logged_in" not in session:
             return redirect(url_for("login"))
 
@@ -211,6 +303,7 @@ def auth(function):
 
 @app.context_processor
 def inject():
+
     return {
         "FIELDS": FIELDS,
         "PLANT_LINES": PLANT_LINES
@@ -226,8 +319,13 @@ def login():
 
     if request.method == "POST":
 
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
+        username = request.form.get(
+            "username", ""
+        ).strip()
+
+        password = request.form.get(
+            "password", ""
+        )
 
         if username == LOGIN_USERNAME and password == LOGIN_PASSWORD:
 
@@ -239,7 +337,10 @@ def login():
 
             return redirect(url_for("dashboard"))
 
-        flash("Incorrect username or password", "danger")
+        flash(
+            "Incorrect username or password",
+            "danger"
+        )
 
     return render_template("login.html")
 
@@ -312,13 +413,21 @@ def new_card():
 
     if request.method == "POST":
 
-        line_id = request.form.get("line_id", type=int)
+        line_id = request.form.get(
+            "line_id", type=int
+        )
 
-        line = db.session.get(Line, line_id) if line_id else None
+        line = (
+            db.session.get(Line, line_id)
+            if line_id else None
+        )
 
         if not line or line.name not in PLANT_LINES:
 
-            flash("Select a valid production line", "danger")
+            flash(
+                "Select a valid production line",
+                "danger"
+            )
 
             return redirect(url_for("new_card"))
 
@@ -327,16 +436,23 @@ def new_card():
             for key, label in FIELDS
         }
 
-        job_name = params.get("job_name") or "Unnamed Job"
+        job_name = params.get(
+            "job_name"
+        ) or "Unnamed Job"
 
         try:
+
             job_on = date.fromisoformat(
                 params.get("job_on_date")
                 or date.today().isoformat()
             )
+
         except ValueError:
 
-            flash("Invalid Job ON Date", "danger")
+            flash(
+                "Invalid Job ON Date",
+                "danger"
+            )
 
             return redirect(url_for("new_card"))
 
@@ -368,12 +484,30 @@ def new_card():
 
         line.active_card_id = card.id
 
+        # Save card to database first
         db.session.commit()
 
-        flash(
-            f"Saved {card.card_no}; new job is current on Line {line.name}",
-            "success"
-        )
+        # Send email only after successful database save
+        try:
+
+            send_job_change_email(card, line)
+
+            flash(
+                f"Saved {card.card_no}; email notification sent.",
+                "success"
+            )
+
+        except Exception:
+
+            app.logger.exception(
+                "Job card saved, but email notification failed."
+            )
+
+            flash(
+                f"Saved {card.card_no}, but email notification failed. "
+                "Check Render email settings.",
+                "warning"
+            )
 
         return redirect(
             url_for("detail", cid=card.id)
@@ -398,9 +532,13 @@ def history():
         Line.name.in_(PLANT_LINES)
     )
 
-    line_id = request.args.get("line", type=int)
+    line_id = request.args.get(
+        "line", type=int
+    )
 
-    term = request.args.get("q", "").strip()
+    term = request.args.get(
+        "q", ""
+    ).strip()
 
     if line_id:
 

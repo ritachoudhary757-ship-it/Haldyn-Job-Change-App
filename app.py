@@ -7,9 +7,14 @@ from functools import wraps
 
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, flash, session
+    url_for, flash, session, send_file
 )
 from flask_sqlalchemy import SQLAlchemy
+from io import BytesIO
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 
 # =====================================================
@@ -584,6 +589,93 @@ def detail(cid):
     return render_template(
         "detail.html",
         c=card
+    )
+
+
+
+# =====================================================
+# DOWNLOAD CURRENT JOB CARD PDF FOR A PRODUCTION LINE
+# =====================================================
+
+@app.route("/line/<int:line_id>/pdf")
+@auth
+def download_line_pdf(line_id):
+
+    line = db.session.get(Line, line_id)
+
+    if not line or line.name not in PLANT_LINES:
+        return "Production line not found", 404
+
+    if not line.active_card_id:
+        flash(f"No current Job Change Card available for Line {line.name}.", "warning")
+        return redirect(url_for("dashboard"))
+
+    card = db.session.get(Card, line.active_card_id)
+
+    if not card:
+        flash(f"No current Job Change Card available for Line {line.name}.", "warning")
+        return redirect(url_for("dashboard"))
+
+    buffer = BytesIO()
+    styles = getSampleStyleSheet()
+
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=36,
+        leftMargin=36,
+        topMargin=36,
+        bottomMargin=36
+    )
+
+    elements = [
+        Paragraph("HALDYN GLASS LIMITED", styles["Title"]),
+        Paragraph("PRODUCTION JOB CHANGE CARD", styles["Heading2"]),
+        Spacer(1, 14)
+    ]
+
+    rows = [
+        ["Card Number", card.card_no],
+        ["Production Line", f"Line {line.name}"],
+        ["Job / Bottle Name", card.job_name],
+        ["Job ON Date", str(card.job_on or "-")],
+        ["Job OFF Date", str(card.job_off or "-")],
+        ["Status", card.status],
+        ["Created By", card.created_by],
+        ["Created At", str(card.created_at or "-")],
+    ]
+
+    for key, label in FIELDS:
+        value = (card.params or {}).get(key, "")
+        if value not in (None, ""):
+            rows.append([label, str(value)])
+
+    table = Table(rows, colWidths=[175, 345], repeatRows=1)
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8EEF5")),
+        ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor("#172B4D")),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#AAB7C4")),
+        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]))
+
+    elements.append(table)
+    doc.build(elements)
+    buffer.seek(0)
+
+    safe_card_no = card.card_no.replace("/", "-").replace(" ", "_")
+    filename = f"Haldyn_Job_Change_Line_{line.name}_{safe_card_no}.pdf"
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=filename,
+        mimetype="application/pdf"
     )
 
 

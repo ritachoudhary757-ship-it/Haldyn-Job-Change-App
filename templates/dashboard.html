@@ -216,6 +216,11 @@
             color: white;
         }
 
+        .btn-green {
+            background: #15803d;
+            color: white;
+        }
+
         footer {
             text-align: center;
             padding: 25px;
@@ -347,6 +352,11 @@
                     <a href="{{ url_for('detail', cid=line.current.id) }}"
                        class="btn btn-blue">
                         View Current Job
+                    </a>
+
+                    <a href="{{ url_for('download_line_pdf', line_id=line.id) }}"
+                       class="btn btn-green">
+                        Download PDF
                     </a>
 
                     <a href="{{ url_for('new_card') }}"

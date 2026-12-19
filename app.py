@@ -8,12 +8,16 @@ from flask import (
     url_for, flash, session
 )
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import generate_password_hash, check_password_hash
+
+
+# =====================================================
+# FLASK CONFIGURATION
+# =====================================================
 
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY", "change-me-before-deploy"
+    "SECRET_KEY", "haldyn-job-change-secret-2026"
 )
 
 database_url = os.environ.get(
@@ -30,8 +34,25 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
 
-# ACTUAL HALDYN GLASS PRODUCTION LINES
+
+# =====================================================
+# FIXED LOGIN
+# =====================================================
+
+LOGIN_USERNAME = "INST"
+LOGIN_PASSWORD = "INST@1234"
+
+
+# =====================================================
+# HALDYN GLASS PRODUCTION LINES
+# =====================================================
+
 PLANT_LINES = ["30", "31", "32", "34", "35", "41", "42", "44", "45"]
+
+
+# =====================================================
+# JOB CHANGE CARD FIELDS
+# =====================================================
 
 FIELDS = [
     ("job_name", "Job / Bottle Name"),
@@ -108,29 +129,9 @@ FIELDS = [
 ]
 
 
-class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-
-    username = db.Column(
-        db.String(80), unique=True, nullable=False
-    )
-
-    password_hash = db.Column(
-        db.String(255), nullable=False
-    )
-
-    role = db.Column(
-        db.String(20), default="user", nullable=False
-    )
-
-    def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password):
-        return check_password_hash(
-            self.password_hash, password
-        )
-
+# =====================================================
+# DATABASE MODELS
+# =====================================================
 
 class Line(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -189,10 +190,14 @@ class Card(db.Model):
         return (self.params or {}).get(key, "")
 
 
+# =====================================================
+# LOGIN REQUIRED
+# =====================================================
+
 def auth(function):
     @wraps(function)
     def wrapped(*args, **kwargs):
-        if "uid" not in session:
+        if "logged_in" not in session:
             return redirect(url_for("login"))
 
         return function(*args, **kwargs)
@@ -200,46 +205,60 @@ def auth(function):
     return wrapped
 
 
+# =====================================================
+# MAKE FIELDS AVAILABLE TO HTML
+# =====================================================
+
 @app.context_processor
 def inject():
-    return {"FIELDS": FIELDS}
+    return {
+        "FIELDS": FIELDS,
+        "PLANT_LINES": PLANT_LINES
+    }
 
+
+# =====================================================
+# LOGIN
+# =====================================================
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
     if request.method == "POST":
 
-        username = request.form["username"].strip()
-        password = request.form["password"]
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
 
-        user = User.query.filter_by(
-            username=username
-        ).first()
+        if username == LOGIN_USERNAME and password == LOGIN_PASSWORD:
 
-        if user and user.check_password(password):
+            session.clear()
 
-            session.update(
-                uid=user.id,
-                username=user.username,
-                role=user.role
-            )
+            session["logged_in"] = True
+            session["username"] = LOGIN_USERNAME
+            session["role"] = "Instrumentation"
 
-            return redirect("/")
+            return redirect(url_for("dashboard"))
 
-        flash(
-            "Incorrect username or password",
-            "danger"
-        )
+        flash("Incorrect username or password", "danger")
 
     return render_template("login.html")
 
 
+# =====================================================
+# LOGOUT
+# =====================================================
+
 @app.route("/logout")
 def logout():
-    session.clear()
-    return redirect("/login")
 
+    session.clear()
+
+    return redirect(url_for("login"))
+
+
+# =====================================================
+# DASHBOARD
+# =====================================================
 
 @app.route("/")
 @auth
@@ -250,23 +269,38 @@ def dashboard():
     ).order_by(Line.name).all()
 
     for line in lines:
+
         line.current = (
             db.session.get(Card, line.active_card_id)
             if line.active_card_id else None
         )
 
+    today_start = datetime.combine(
+        date.today(), datetime.min.time()
+    )
+
     count = Card.query.filter(
-        Card.created_at >= datetime.combine(
-            date.today(), datetime.min.time()
-        )
+        Card.created_at >= today_start
+    ).count()
+
+    total_cards = Card.query.count()
+
+    current_jobs = Card.query.filter_by(
+        status="CURRENT"
     ).count()
 
     return render_template(
         "dashboard.html",
         lines=lines,
-        count=count
+        count=count,
+        total_cards=total_cards,
+        current_jobs=current_jobs
     )
 
+
+# =====================================================
+# CREATE NEW JOB CHANGE CARD
+# =====================================================
 
 @app.route("/new", methods=["GET", "POST"])
 @auth
@@ -278,13 +312,15 @@ def new_card():
 
     if request.method == "POST":
 
-        line = db.session.get(
-            Line, int(request.form["line_id"])
-        )
+        line_id = request.form.get("line_id", type=int)
+
+        line = db.session.get(Line, line_id) if line_id else None
 
         if not line or line.name not in PLANT_LINES:
+
             flash("Select a valid production line", "danger")
-            return redirect("/new")
+
+            return redirect(url_for("new_card"))
 
         params = {
             key: request.form.get(key, "").strip()
@@ -293,10 +329,16 @@ def new_card():
 
         job_name = params.get("job_name") or "Unnamed Job"
 
-        job_on = date.fromisoformat(
-            params.get("job_on_date")
-            or date.today().isoformat()
-        )
+        try:
+            job_on = date.fromisoformat(
+                params.get("job_on_date")
+                or date.today().isoformat()
+            )
+        except ValueError:
+
+            flash("Invalid Job ON Date", "danger")
+
+            return redirect(url_for("new_card"))
 
         old_card = (
             db.session.get(Card, line.active_card_id)
@@ -304,6 +346,7 @@ def new_card():
         )
 
         if old_card:
+
             old_card.status = "COMPLETED"
             old_card.job_off = job_on
 
@@ -343,6 +386,10 @@ def new_card():
     )
 
 
+# =====================================================
+# JOB CHANGE HISTORY
+# =====================================================
+
 @app.route("/history")
 @auth
 def history():
@@ -352,12 +399,17 @@ def history():
     )
 
     line_id = request.args.get("line", type=int)
+
     term = request.args.get("q", "").strip()
 
     if line_id:
-        query = query.filter_by(line_id=line_id)
+
+        query = query.filter(
+            Card.line_id == line_id
+        )
 
     if term:
+
         query = query.filter(
             Card.job_name.ilike(f"%{term}%")
         )
@@ -377,6 +429,10 @@ def history():
     )
 
 
+# =====================================================
+# JOB CHANGE CARD DETAILS
+# =====================================================
+
 @app.route("/card/<int:cid>")
 @auth
 def detail(cid):
@@ -384,6 +440,7 @@ def detail(cid):
     card = db.session.get(Card, cid)
 
     if not card:
+
         return "Card not found", 404
 
     return render_template(
@@ -392,126 +449,39 @@ def detail(cid):
     )
 
 
-# FIRST ADMIN SETUP
-@app.route("/admin/setup", methods=["GET", "POST"])
-@app.route("/setup", methods=["GET", "POST"])
-def setup():
+# =====================================================
+# DATABASE INITIALIZATION
+# =====================================================
 
-    if User.query.count() > 0:
-        return (
-            "Setup already completed. Please login or ask your administrator.",
-            403
-        )
-
-    if request.method == "POST":
-
-        username = request.form["username"].strip()
-        password = request.form["password"]
-
-        if not username:
-            flash("Username is required", "danger")
-            return render_template("setup.html")
-
-        if len(password) < 10:
-            flash(
-                "Password must be at least 10 characters",
-                "danger"
-            )
-            return render_template("setup.html")
-
-        user = User(
-            username=username,
-            role="admin"
-        )
-
-        user.set_password(password)
-
-        db.session.add(user)
-
-        # ADD ONLY THE ACTUAL PLANT LINES
-        for line_name in PLANT_LINES:
-            if not Line.query.filter_by(
-                name=line_name
-            ).first():
-                db.session.add(
-                    Line(name=line_name)
-                )
-
-        db.session.commit()
-
-        flash(
-            "Admin created. Please login.",
-            "success"
-        )
-
-        return redirect("/login")
-
-    return render_template("setup.html")
-
-
-@app.route("/admin/add-user", methods=["GET", "POST"])
-@auth
-def add_user():
-
-    if session.get("role") != "admin":
-        return "Admin only", 403
-
-    if request.method == "POST":
-
-        username = request.form["username"].strip()
-        password = request.form["password"]
-        role = request.form.get("role", "user")
-
-        if role not in ["user", "admin"]:
-            role = "user"
-
-        if User.query.filter_by(
-            username=username
-        ).first():
-
-            flash("Username already exists", "danger")
-
-        elif len(password) < 10:
-
-            flash(
-                "Password must be at least 10 characters",
-                "danger"
-            )
-
-        else:
-
-            user = User(
-                username=username,
-                role=role
-            )
-
-            user.set_password(password)
-
-            db.session.add(user)
-            db.session.commit()
-
-            flash("User added", "success")
-
-            return redirect("/")
-
-    return render_template("add_user.html")
-
-
-# AUTOMATIC DATABASE TABLE CREATION ON RENDER
 with app.app_context():
+
     db.create_all()
 
-    # Ensure actual plant lines exist even if setup was already done
+    # Ensure all required Haldyn production lines exist
+
     for line_name in PLANT_LINES:
+
         existing_line = Line.query.filter_by(
             name=line_name
         ).first()
 
         if not existing_line:
-            db.session.add(Line(name=line_name))
+
+            db.session.add(
+                Line(name=line_name)
+            )
 
     db.session.commit()
 
 
+# =====================================================
+# RUN APPLICATION
+# =====================================================
+
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
+    )

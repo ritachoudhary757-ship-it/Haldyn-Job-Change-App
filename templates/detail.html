@@ -1,1 +1,369 @@
-{% extends "base.html" %}{% block content %}<div class="d-flex justify-content-between"><div><h1>Job Change Card</h1><p>{{c.card_no}} | {{c.line.name}} | {{c.status}}</p></div><button class="btn btn-outline-secondary h-25" onclick="window.print()">Print</button></div><div class="card p-3 mb-3"><h4>{{c.job_name}}</h4><p>Job ON: {{c.job_on}} | Job OFF: {{c.job_off or '—'}} | Entered by: {{c.created_by}} | Saved: {{c.created_at.strftime('%d-%m-%Y %H:%M')}}</p></div><table class="table table-bordered">{% for key,label in FIELDS %}{% if c.val(key) %}<tr><th style="width:40%">{{label}}</th><td>{{c.val(key)}}</td></tr>{% endif %}{% endfor %}</table><a class="btn btn-secondary" href="/history">Back to History</a>{% endblock %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Card Details | Haldyn Glass</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #102b55, #075985);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            background: white;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-top: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-back {
+            background: white;
+            color: #12345a;
+        }
+
+        .btn-blue {
+            background: #2563eb;
+            color: white;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 25px;
+        }
+
+        .card-header h3 {
+            font-size: 22px;
+            color: #075985;
+        }
+
+        .status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .status-closed {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #075985;
+            font-weight: 700;
+            margin: 25px 0 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-box {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .remarks {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 18px;
+            white-space: pre-wrap;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media(max-width: 650px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            header {
+                padding: 20px;
+            }
+
+            .brand h1 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <img src="{{ url_for('static', filename='haldyn-logo.png') }}"
+             alt="Haldyn Glass Logo"
+             onerror="this.style.display='none'">
+
+        <div>
+            <h1>HALDYN GLASS</h1>
+            <p>Job Change Management System</p>
+        </div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-back">
+        ← Back to Dashboard
+    </a>
+
+</header>
+
+<div class="container">
+
+    <div class="page-title">
+        <h2>Job Change Card Details</h2>
+        <p>Complete production job record and process parameters.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <div>
+                <h3>{{ card.card_no }}</h3>
+                <p style="color:#64748b;margin-top:8px;">
+                    Line {{ card.line.name }} | {{ card.job_name }}
+                </p>
+            </div>
+
+            {% if card.status == "OPEN" %}
+                <span class="status">OPEN</span>
+            {% else %}
+                <span class="status status-closed">CLOSED</span>
+            {% endif %}
+
+        </div>
+
+        <div class="section-title">Basic Job Information</div>
+
+        <div class="details-grid">
+
+            <div class="detail-box">
+                <div class="detail-label">Card Number</div>
+                <div class="detail-value">{{ card.card_no }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Production Line</div>
+                <div class="detail-value">Line {{ card.line.name }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Job Name</div>
+                <div class="detail-value">{{ card.job_name }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Job ON</div>
+                <div class="detail-value">{{ card.job_on }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Job OFF</div>
+                <div class="detail-value">
+                    {{ card.job_off if card.job_off else "-" }}
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Created By</div>
+                <div class="detail-value">{{ card.created_by }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Created At</div>
+                <div class="detail-value">{{ card.created_at }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Current Status</div>
+                <div class="detail-value">{{ card.status }}</div>
+            </div>
+
+        </div>
+
+        <div class="section-title">Machine / Process Parameters</div>
+
+        <div class="details-grid">
+
+            {% for key, value in card.params.items() %}
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        {{ key.replace('_', ' ').title() }}
+                    </div>
+
+                    <div class="detail-value">
+                        {{ value if value else "-" }}
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="detail-box">
+                    No additional parameters available.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="section-title">Remarks</div>
+
+        <div class="remarks">
+            {{ card.params.get('remarks', 'No remarks available.') }}
+        </div>
+
+        <div class="actions">
+
+            <a href="{{ url_for('history') }}" class="btn btn-blue">
+                ← Back to History
+            </a>
+
+            <a href="{{ url_for('dashboard') }}" class="btn btn-back"
+               style="border:1px solid #cbd5e1;">
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer class="footer">
+    Haldyn Glass Limited | Production Job Change Management
+</footer>
+
+</body>
+</html>

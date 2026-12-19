@@ -1,1 +1,338 @@
-{% extends "base.html" %}{% block content %}<h1>Job Change History</h1><form class="row g-2 mb-3"><div class="col-md-4"><select class="form-select" name="line"><option value="">All lines</option>{% for l in lines %}<option value="{{l.id}}" {% if line_id==l.id %}selected{% endif %}>{{l.name}}</option>{% endfor %}</select></div><div class="col-md-5"><input class="form-control" name="q" placeholder="Job name search" value="{{term}}"></div><div class="col-md-3"><button class="btn btn-primary w-100">Search</button></div></form><div class="table-responsive"><table class="table table-striped"><tr><th>Card No.</th><th>Line</th><th>Job</th><th>Job ON</th><th>Status</th><th>Entered By</th><th></th></tr>{% for c in cards %}<tr><td>{{c.card_no}}</td><td>{{c.line.name}}</td><td>{{c.job_name}}</td><td>{{c.job_on}}</td><td>{{c.status}}</td><td>{{c.created_by}}</td><td><a href="/card/{{c.id}}">View</a></td></tr>{% else %}<tr><td colspan="7">No records found</td></tr>{% endfor %}</table></div>{% endblock %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job History | Haldyn Glass</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #102b55, #075985);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            background: white;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-top: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 17px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-back {
+            background: white;
+            color: #12345a;
+        }
+
+        .btn-blue {
+            background: #2563eb;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 25px;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #64748b;
+        }
+
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .table-header h3 {
+            font-size: 20px;
+        }
+
+        .search {
+            padding: 11px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            width: 260px;
+            max-width: 100%;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #eaf2fb;
+            color: #12345a;
+            text-align: left;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-open {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-closed {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+
+            .table-card {
+                padding: 15px;
+            }
+
+            .brand h1 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <img src="{{ url_for('static', filename='haldyn-logo.png') }}"
+             alt="Haldyn Glass Logo"
+             onerror="this.style.display='none'">
+
+        <div>
+            <h1>HALDYN GLASS</h1>
+            <p>Job Change Management System</p>
+        </div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-back">
+        ← Back to Dashboard
+    </a>
+
+</header>
+
+<div class="container">
+
+    <div class="page-title">
+        <h2>Job Change History</h2>
+        <p>View previously created production job change cards.</p>
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-header">
+            <h3>All Job Change Records</h3>
+
+            <input type="text"
+                   id="searchInput"
+                   class="search"
+                   placeholder="Search records..."
+                   onkeyup="searchTable()">
+        </div>
+
+        <div class="table-wrap">
+
+            <table id="historyTable">
+
+                <thead>
+                    <tr>
+                        <th>Card Number</th>
+                        <th>Production Line</th>
+                        <th>Job Name</th>
+                        <th>Job ON</th>
+                        <th>Job OFF</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for card in cards %}
+
+                    <tr>
+                        <td>{{ card.card_no }}</td>
+
+                        <td>Line {{ card.line.name }}</td>
+
+                        <td>{{ card.job_name }}</td>
+
+                        <td>{{ card.job_on }}</td>
+
+                        <td>
+                            {{ card.job_off if card.job_off else "-" }}
+                        </td>
+
+                        <td>
+                            {% if card.status == "OPEN" %}
+                                <span class="status status-open">OPEN</span>
+                            {% else %}
+                                <span class="status status-closed">CLOSED</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('detail', cid=card.id) }}"
+                               class="btn btn-blue">
+                                View Card
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No job change records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer class="footer">
+    Haldyn Glass Limited | Production Job Change Management
+</footer>
+
+<script>
+function searchTable() {
+    let input = document.getElementById("searchInput");
+    let filter = input.value.toLowerCase();
+    let table = document.getElementById("historyTable");
+    let rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+        let text = rows[i].innerText.toLowerCase();
+
+        if (text.includes(filter)) {
+            rows[i].style.display = "";
+        } else {
+            rows[i].style.display = "none";
+        }
+    }
+}
+</script>
+
+</body>
+</html>
